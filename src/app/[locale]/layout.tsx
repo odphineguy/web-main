@@ -267,16 +267,14 @@ export default async function RootLayout({
        --font-spectral directly in the heading rules so they resolve by
        inheritance from here. */
     <html lang={locale}>
-      <head>
-        {/* The two home-hero preloads that used to live here were removed: the
-            hero has been text-only since the single-offer repositioning and the
-            image files are gone, so they were firing a 404 on every page load
-            of every route. Nothing renders them any more. */}
+      <body
+        className={`${manrope.variable} ${inter.variable} ${jetbrainsMono.variable} ${spectral.variable} ${dsDisplay.variable} ${dsBody.variable} ${dsMono.variable} font-sans antialiased`}
+      >
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-EJCZTY1MCG"
-          strategy="beforeInteractive"
+          strategy="afterInteractive"
         />
-        <Script id="google-analytics" strategy="beforeInteractive">
+        <Script id="google-analytics" strategy="afterInteractive">
           {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
@@ -284,10 +282,6 @@ export default async function RootLayout({
             gtag('config', 'G-EJCZTY1MCG');
           `}
         </Script>
-      </head>
-      <body
-        className={`${manrope.variable} ${inter.variable} ${jetbrainsMono.variable} ${spectral.variable} ${dsDisplay.variable} ${dsBody.variable} ${dsMono.variable} font-sans antialiased`}
-      >
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema).replace(/</g, "\\u003c") }}
