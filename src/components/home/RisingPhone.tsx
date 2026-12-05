@@ -8,23 +8,25 @@ type PhoneScreen = { src: string; alt: string; width: number; height: number };
 type RisingPhoneProps = {
   /** Copy column shown beside the phone (pins with it on desktop). */
   children: ReactNode;
-  /** Two full-device mockups: the first rises into view, the second swaps in on further scroll. */
-  screens: [PhoneScreen, PhoneScreen];
+  /** Full-device mockup: bezel, status bar and the top of the email. */
+  device: PhoneScreen;
+  /** The whole email as one tall strip, cropped to the screen below the status bar. */
+  screen: PhoneScreen;
 };
 
 // Pinned scroll scene: the phone starts tilted back and low, rises flat to face
-// the reader, then the screen changes. Progress lives in CSS custom properties
-// (--rise, --swap) so the browser does the transforms; defaults in CSS render
-// the finished state, so the phone is visible without JS or with reduced motion.
+// the reader, then the email scrolls inside the screen. Progress lives in CSS
+// custom properties (--rise, --scroll) so the browser does the transforms; the
+// CSS defaults render the risen phone, so it is visible without JS.
 const PIN_QUERY = "(min-width: 1101px) and (min-height: 680px) and (prefers-reduced-motion: no-preference)";
-const RISE_END = 0.6;
-const SWAP_START = 0.7;
-const SWAP_END = 0.88;
+const RISE_END = 0.5;
+const SCROLL_START = 0.56;
+const SCROLL_END = 0.94;
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 const smoothstep = (value: number) => value * value * (3 - 2 * value);
 
-export default function RisingPhone({ children, screens }: RisingPhoneProps) {
+export default function RisingPhone({ children, device, screen }: RisingPhoneProps) {
   const sceneRef = useRef<HTMLDivElement>(null);
   const phoneRef = useRef<HTMLDivElement>(null);
 
@@ -57,9 +59,9 @@ export default function RisingPhone({ children, screens }: RisingPhoneProps) {
       }
 
       const rise = reducedQuery.matches ? 1 : smoothstep(clamp01(progress / RISE_END));
-      const swap = smoothstep(clamp01((progress - SWAP_START) / (SWAP_END - SWAP_START)));
+      const scroll = smoothstep(clamp01((progress - SCROLL_START) / (SCROLL_END - SCROLL_START)));
       scene.style.setProperty("--rise", rise.toFixed(4));
-      scene.style.setProperty("--swap", swap.toFixed(4));
+      scene.style.setProperty("--scroll", scroll.toFixed(4));
     };
 
     const requestUpdate = () => {
@@ -86,8 +88,6 @@ export default function RisingPhone({ children, screens }: RisingPhoneProps) {
     };
   }, []);
 
-  const [first, second] = screens;
-
   return (
     <div ref={sceneRef} className="rising-phone">
       <div className="rising-phone__sticky">
@@ -95,22 +95,23 @@ export default function RisingPhone({ children, screens }: RisingPhoneProps) {
         <div ref={phoneRef} className="rising-phone__viewport">
           <div className="rising-phone__device">
             <Image
-              src={first.src}
-              alt={first.alt}
-              width={first.width}
-              height={first.height}
-              sizes="(max-width: 1100px) 80vw, 30rem"
+              src={device.src}
+              alt={device.alt}
+              width={device.width}
+              height={device.height}
+              sizes="(max-width: 1100px) 90vw, 24rem"
               loading="lazy"
             />
-            <Image
-              src={second.src}
-              alt={second.alt}
-              width={second.width}
-              height={second.height}
-              sizes="(max-width: 1100px) 80vw, 30rem"
-              loading="lazy"
-              className="rising-phone__next"
-            />
+            <div className="rising-phone__screen">
+              <Image
+                src={screen.src}
+                alt={screen.alt}
+                width={screen.width}
+                height={screen.height}
+                sizes="(max-width: 1100px) 76vw, 21rem"
+                loading="lazy"
+              />
+            </div>
           </div>
         </div>
       </div>

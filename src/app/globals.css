@@ -1074,12 +1074,13 @@
 }
 
 /* Lead phone — the email the owner receives. A pinned scroll scene on wide
-   screens: the phone rises from tilted-back to face-on, then the screen
-   changes. RisingPhone.tsx writes --rise and --swap (0 to 1); these defaults
-   are the finished state, so it renders correctly without JS. */
+   screens: the phone rises from tilted-back to face-on, then the email
+   scrolls inside the screen. RisingPhone.tsx writes --rise and --scroll
+   (0 to 1); these defaults are the risen state, so it renders without JS. */
 .rising-phone {
   --rise: 1;
-  --swap: 0;
+  --scroll: 0;
+  overflow: clip;
   margin-top: clamp(2.5rem, 4vw, 4rem);
   border-top: 1px solid var(--bold-line);
 }
@@ -1115,29 +1116,23 @@
   line-height: 1.65;
 }
 
-/* Clips the device as it rises and fades its lower edge into the page. */
+/* Holds the whole device, sized so it always fits the viewport height
+   (0.504 is the mockup's width/height ratio). */
 .rising-phone__viewport {
   justify-self: end;
   width: 100%;
-  max-width: 30rem;
-  max-height: 36rem;
-  overflow: hidden;
+  max-width: min(24rem, calc((100svh - 8rem) * 0.504));
   perspective: 1400px;
   perspective-origin: 50% 0%;
-  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 98%);
-  mask-image: linear-gradient(180deg, #000 72%, transparent 98%);
 }
 
 .rising-phone__device {
   position: relative;
-  /* The mockup is taller than the viewport window; pivot near the window's
-     bottom edge rather than the image's, so the visible part tilts in place. */
-  transform-origin: 50% 58%;
+  transform-origin: 50% 100%;
   transform:
-    translateY(calc((1 - var(--rise)) * 24%))
+    translateY(calc((1 - var(--rise)) * 22%))
     rotateX(calc((1 - var(--rise)) * 60deg))
     scale(calc(0.82 + var(--rise) * 0.18));
-  opacity: calc(0.55 + var(--rise) * 0.45);
   will-change: transform;
 }
 
@@ -1147,22 +1142,40 @@
   height: auto;
 }
 
-.rising-phone__next {
+/* The screen window, measured from the 1530x3036 mockup: x 120-1410,
+   y 296 (status bar bottom) to 2916 (screen bottom), with the screen's
+   178px bottom corner radius. The strip starts identical to the mockup's
+   own screen, so there is no seam. */
+.rising-phone__screen {
   position: absolute;
-  inset: 0;
-  opacity: var(--swap);
+  top: 9.75%;
+  left: 7.843%;
+  width: 84.314%;
+  height: 86.3%;
+  overflow: hidden;
+  border-radius: 0 0 13.8% 13.8% / 0 0 6.79% 6.79%;
+}
+
+/* End position: the strip's last screenful, which is exactly the second
+   mockup's screen (photo, caption, footer). */
+.rising-phone__screen img {
+  transform: translateY(calc(var(--scroll) * -45.34%));
+  will-change: transform;
 }
 
 @media (min-width: 1101px) and (min-height: 680px) and (prefers-reduced-motion: no-preference) {
   .rising-phone {
-    height: 210svh;
+    height: 240svh;
   }
 
+  /* Padding keeps the phone clear of the fixed site header; with the
+     viewport's 8rem allowance the whole phone fits between them. */
   .rising-phone__sticky {
     position: sticky;
     top: 0;
+    box-sizing: border-box;
     height: 100svh;
-    padding-top: 0;
+    padding-block: 6rem 2rem;
   }
 }
 

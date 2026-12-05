@@ -179,10 +179,8 @@ export default function HomePage() {
           />
 
           <RisingPhone
-            screens={[
-              { src: "/images/home/phone-lead1.webp", alt: text.leadAlt1, width: 1530, height: 3036 },
-              { src: "/images/home/phone-lead2.webp", alt: text.leadAlt2, width: 1530, height: 3036 },
-            ]}
+            device={{ src: "/images/home/phone-lead1.webp", alt: text.leadAlt1, width: 1530, height: 3036 }}
+            screen={{ src: "/images/home/phone-lead-scroll.webp", alt: text.leadAlt2, width: 860, height: 3195 }}
           >
             <p className="bold-home__index">{text.leadIndex}</p>
             <h3>{text.leadTitle}</h3>
