@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useState, type MouseEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import BeforeAfterSlider from "@/components/BeforeAfterSlider";
-import PhoneFrame from "@/components/PhoneFrame";
 import { homeFaqIds } from "@/components/HomeFaq";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import VideoHero from "@/components/home/VideoHero";
@@ -14,6 +13,7 @@ import CallProof from "@/components/home/CallProof";
 import BuildsChapter from "@/components/home/BuildsChapter";
 import ConsultationForm from "@/components/ConsultationForm";
 import AIReadinessAudit from "@/components/home/AIReadinessAudit";
+import RisingPhone from "@/components/home/RisingPhone";
 
 const pageCopy = {
   en: {
@@ -178,22 +178,16 @@ export default function HomePage() {
             }]}
           />
 
-          <div className="bold-estimate__lead">
-            <div className="bold-estimate__lead-copy">
-              <p className="bold-home__index">{text.leadIndex}</p>
-              <h3>{text.leadTitle}</h3>
-              <p>{text.leadBody}</p>
-            </div>
-            <PhoneFrame
-              mode="fade"
-              framed={false}
-              className="bold-estimate__phone"
-              screens={[
-                { src: "/images/home/phone-lead1.webp", alt: text.leadAlt1, width: 1530, height: 3036 },
-                { src: "/images/home/phone-lead2.webp", alt: text.leadAlt2, width: 1530, height: 3036 },
-              ]}
-            />
-          </div>
+          <RisingPhone
+            screens={[
+              { src: "/images/home/phone-lead1.webp", alt: text.leadAlt1, width: 1530, height: 3036 },
+              { src: "/images/home/phone-lead2.webp", alt: text.leadAlt2, width: 1530, height: 3036 },
+            ]}
+          >
+            <p className="bold-home__index">{text.leadIndex}</p>
+            <h3>{text.leadTitle}</h3>
+            <p>{text.leadBody}</p>
+          </RisingPhone>
         </div>
       </section>
 

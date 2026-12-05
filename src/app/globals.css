@@ -1066,16 +1066,6 @@
   scroll-margin-top: 6rem;
 }
 
-.bold-estimate__phone {
-  justify-self: end;
-  width: 100%;
-  max-width: 30rem;
-  max-height: 36rem;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 98%);
-  mask-image: linear-gradient(180deg, #000 72%, transparent 98%);
-}
-
 .bold-estimate__compare .before-after__frame {
   min-height: 29rem;
   border-color: var(--bold-line);
@@ -1083,22 +1073,30 @@
   box-shadow: 0 2.5rem 5rem color-mix(in oklch, var(--bold-ink), transparent 90%);
 }
 
-/* Lead phone mockup — the email the owner receives, framed as a device */
-.bold-estimate__lead {
+/* Lead phone — the email the owner receives. A pinned scroll scene on wide
+   screens: the phone rises from tilted-back to face-on, then the screen
+   changes. RisingPhone.tsx writes --rise and --swap (0 to 1); these defaults
+   are the finished state, so it renders correctly without JS. */
+.rising-phone {
+  --rise: 1;
+  --swap: 0;
+  margin-top: clamp(2.5rem, 4vw, 4rem);
+  border-top: 1px solid var(--bold-line);
+}
+
+.rising-phone__sticky {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
   align-items: center;
   gap: clamp(2.5rem, 5vw, 6rem);
-  margin-top: clamp(2.5rem, 4vw, 4rem);
   padding-top: clamp(2rem, 3.5vw, 3.5rem);
-  border-top: 1px solid var(--bold-line);
 }
 
-.bold-estimate__lead-copy .bold-home__index {
+.rising-phone__copy .bold-home__index {
   margin-bottom: var(--bold-space-lg);
 }
 
-.bold-estimate__lead-copy h3 {
+.rising-phone__copy h3 {
   margin: 0;
   font-family: var(--font-ds-display), Impact, sans-serif;
   font-size: clamp(2.4rem, 4vw, 4.2rem);
@@ -1109,7 +1107,7 @@
   text-wrap: balance;
 }
 
-.bold-estimate__lead-copy p:not(.bold-home__index) {
+.rising-phone__copy p:not(.bold-home__index) {
   max-width: 46ch;
   margin: var(--bold-space-lg) 0 0;
   color: var(--bold-ink-soft);
@@ -1117,9 +1115,64 @@
   line-height: 1.65;
 }
 
-@media (max-width: 900px) {
-  .bold-estimate__lead {
+/* Clips the device as it rises and fades its lower edge into the page. */
+.rising-phone__viewport {
+  justify-self: end;
+  width: 100%;
+  max-width: 30rem;
+  max-height: 36rem;
+  overflow: hidden;
+  perspective: 1400px;
+  perspective-origin: 50% 0%;
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 98%);
+  mask-image: linear-gradient(180deg, #000 72%, transparent 98%);
+}
+
+.rising-phone__device {
+  position: relative;
+  /* The mockup is taller than the viewport window; pivot near the window's
+     bottom edge rather than the image's, so the visible part tilts in place. */
+  transform-origin: 50% 58%;
+  transform:
+    translateY(calc((1 - var(--rise)) * 24%))
+    rotateX(calc((1 - var(--rise)) * 60deg))
+    scale(calc(0.82 + var(--rise) * 0.18));
+  opacity: calc(0.55 + var(--rise) * 0.45);
+  will-change: transform;
+}
+
+.rising-phone__device img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.rising-phone__next {
+  position: absolute;
+  inset: 0;
+  opacity: var(--swap);
+}
+
+@media (min-width: 1101px) and (min-height: 680px) and (prefers-reduced-motion: no-preference) {
+  .rising-phone {
+    height: 210svh;
+  }
+
+  .rising-phone__sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 1100px) {
+  .rising-phone__sticky {
     grid-template-columns: 1fr;
+  }
+
+  .rising-phone__viewport {
+    justify-self: center;
   }
 }
 
@@ -3126,14 +3179,6 @@
 }
 
 @media (max-width: 1100px) {
-  .bold-estimate__lead {
-    grid-template-columns: 1fr;
-  }
-
-  .bold-estimate__phone {
-    justify-self: center;
-  }
-
   .bold-builds__statement {
     flex-basis: 82vw;
   }
